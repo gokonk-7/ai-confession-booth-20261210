@@ -25,6 +25,11 @@ ENTRY_FILE = os.path.join(HERE, "entry.txt")
 OUTPUT_PATH = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
 
 
+def is_single_sentence(text: str) -> bool:
+    """One sentence: exactly one period, at the very end."""
+    return text.count(".") == 1 and text.endswith(".")
+
+
 def load_entry() -> str:
     with open(ENTRY_FILE, encoding="utf-8") as f:
         text = f.read().strip()
@@ -34,8 +39,10 @@ def load_entry() -> str:
         raise ValueError(f"entry must be at most 200 characters, got {len(text)}")
     if "\n" in text:
         raise ValueError("entry must be a single line")
-    if text.count(".") != 1 or not text.endswith("."):
+    if not is_single_sentence(text):
         raise ValueError("entry must be exactly one sentence ending in a period")
+    if "  " in text or "\t" in text:
+        raise ValueError("entry must not contain double spaces or tabs")
     return text
 
 
